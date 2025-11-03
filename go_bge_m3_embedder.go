@@ -64,13 +64,27 @@ func (e *GolangBGE3M3Embedder) Embed(text string) ([]float32, error) {
 		return nil, errors.New("text cannot be empty")
 	}
 
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder Embed: %s\n", time.Now().Format(time.RFC3339), text)
+	}
+
 	tk, err := e.EmbeddingModel.NewTokenizer()
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder NewTokenizer Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("failed to create tokenizer: %w", err)
+	}
+
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder NewTokenizer: %v\n", time.Now().Format(time.RFC3339), tk)
 	}
 
 	vec, err := e.EmbeddingModel.Embed(tk, text)
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder Embed Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("failed to embed text: %w", err)
 	}
 
@@ -84,6 +98,9 @@ func (e *GolangBGE3M3Embedder) Embed(text string) ([]float32, error) {
 //	embedder := NewGolangBGE3M3Embedder().SetMemoryPath("./custom_memory/vec_store.json")
 func (e *GolangBGE3M3Embedder) SetMemoryPath(path string) *GolangBGE3M3Embedder {
 	e.memoryPath = path
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SetMemoryPath: %s\n", time.Now().Format(time.RFC3339), path)
+	}
 	return e
 }
 
@@ -98,16 +115,31 @@ func (e *GolangBGE3M3Embedder) SetMemoryPath(path string) *GolangBGE3M3Embedder 
 //	}
 func (e *GolangBGE3M3Embedder) EmbedBatch(texts []string) ([][]float32, error) {
 	if len(texts) == 0 {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder EmbedBatch Error: %v\n", time.Now().Format(time.RFC3339), errors.New("texts slice cannot be empty"))
+		}
 		return nil, errors.New("texts slice cannot be empty")
+	}
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder EmbedBatch: %v\n", time.Now().Format(time.RFC3339), texts)
 	}
 
 	tk, err := e.EmbeddingModel.NewTokenizer()
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder NewTokenizer Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("failed to create tokenizer: %w", err)
+	}
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder NewTokenizer: %v\n", time.Now().Format(time.RFC3339), tk)
 	}
 
 	vecs, err := e.EmbeddingModel.EmbedBatch(tk, texts)
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder EmbedBatch Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("failed to embed batch: %w", err)
 	}
 
@@ -299,7 +331,13 @@ func (e *GolangBGE3M3Embedder) VerifyUpsert(id string) (bool, error) {
 //	    log.Fatal(err)
 //	}
 func (e *GolangBGE3M3Embedder) SaveJSON() error {
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SaveJSON: %s\n", time.Now().Format(time.RFC3339), filepath.Join(e.memoryPath, "vec_store.json"))
+	}
 	if err := e.VecStore.SaveJSON(filepath.Join(e.memoryPath, "vec_store.json")); err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder SaveJSON Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return fmt.Errorf("failed to save JSON: %w", err)
 	}
 	return nil
@@ -314,8 +352,14 @@ func (e *GolangBGE3M3Embedder) SaveJSON() error {
 //	    log.Fatal(err)
 //	}
 func (e GolangBGE3M3Embedder) LoadJSON() (*model.VecStore, error) {
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder LoadJSON: %s\n", time.Now().Format(time.RFC3339), filepath.Join(e.memoryPath, "vec_store.json"))
+	}
 	vecStore, err := e.VecStore.LoadJSON(filepath.Join(e.memoryPath, "vec_store.json"))
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder LoadJSON Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("failed to load JSON: %w", err)
 	}
 	return vecStore, nil
@@ -332,17 +376,29 @@ func (e GolangBGE3M3Embedder) LoadJSON() (*model.VecStore, error) {
 //	}
 func (e *GolangBGE3M3Embedder) SearchVector(queryText string, queryVec []float32, dims, topK int) ([]co.OrderedPair[string, model.EmbeddingRecord], error) {
 	if queryText == "" && len(queryVec) == 0 {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder SearchVector Error: %v\n", time.Now().Format(time.RFC3339), errors.New("either queryText or queryVec must be provided"))
+		}
 		return nil, errors.New("either queryText or queryVec must be provided")
 	}
 	if dims <= 0 {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder SearchVector Error: %v\n", time.Now().Format(time.RFC3339), errors.New("dims must be greater than 0"))
+		}
 		return nil, errors.New("dims must be greater than 0")
 	}
 	if topK <= 0 {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder SearchVector Error: %v\n", time.Now().Format(time.RFC3339), errors.New("topK must be greater than 0"))
+		}
 		return nil, errors.New("topK must be greater than 0")
 	}
 
 	results, err := e.VecStore.SearchVector(queryText, e.VecStore.F32ToF64(queryVec), dims, topK)
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder SearchVector Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("vector search failed: %w", err)
 	}
 
@@ -363,6 +419,9 @@ func (e *GolangBGE3M3Embedder) SearchVectorFiltered(queryText string, queryVec [
 	q[0] = 0.7
 	loaded, err := e.LoadJSON()
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder SearchVectorFiltered Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("failed to load vector store: %w", err)
 	}
 	top, err := loaded.SearchVector(queryText, q, 1024, 5)
@@ -377,6 +436,9 @@ func (e *GolangBGE3M3Embedder) SearchVectorFiltered(queryText string, queryVec [
 		}
 	}
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-golangbgem3embedder SearchVectorFiltered Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, fmt.Errorf("filtered search failed: %w", err)
 	}
 	return top, nil
@@ -437,7 +499,13 @@ func (e *GolangBGE3M3Embedder) ExportBGEM3RowsToJSON() ([]byte, error) {
 //
 //	embedder := NewGolangBGE3M3Embedder().SetOnnxPath("./custom_onnx/model.onnx")
 func (e *GolangBGE3M3Embedder) SetOnnxPath(path string) *GolangBGE3M3Embedder {
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SetOnnxPath: %s\n", time.Now().Format(time.RFC3339), path)
+	}
 	absPath, _ := filepath.Abs(path)
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SetOnnxPath AbsPath: %s\n", time.Now().Format(time.RFC3339), absPath)
+	}
 	e.EmbeddingModel.SetOnnxPath(absPath)
 	if e.Verbose {
 		fmt.Printf("[%s]-golangbgem3embedder SetOnnxPath: %s\n", time.Now().Format(time.RFC3339), e.EmbeddingModel.OnnxPath)
@@ -451,7 +519,13 @@ func (e *GolangBGE3M3Embedder) SetOnnxPath(path string) *GolangBGE3M3Embedder {
 //
 //	embedder := NewGolangBGE3M3Embedder().SetTokPath("./custom_tok/tokenizer.json")
 func (e *GolangBGE3M3Embedder) SetTokPath(path string) *GolangBGE3M3Embedder {
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SetTokPath: %s\n", time.Now().Format(time.RFC3339), path)
+	}
 	absPath, _ := filepath.Abs(path)
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SetTokPath AbsPath: %s\n", time.Now().Format(time.RFC3339), absPath)
+	}
 	e.EmbeddingModel.SetTokPath(absPath)
 	if e.Verbose {
 		fmt.Printf("[%s]-golangbgem3embedder SetTokPath: %s\n", time.Now().Format(time.RFC3339), e.EmbeddingModel.TokPath)
@@ -466,7 +540,13 @@ func (e *GolangBGE3M3Embedder) SetTokPath(path string) *GolangBGE3M3Embedder {
 //
 //	embedder := NewGolangBGE3M3Embedder().SetRuntimePath("./custom_runtime/libonnxruntime.dylib")
 func (e *GolangBGE3M3Embedder) SetRuntimePath(path string) *GolangBGE3M3Embedder {
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SetRuntimePath: %s\n", time.Now().Format(time.RFC3339), path)
+	}
 	absPath, _ := filepath.Abs(path)
+	if e.Verbose {
+		fmt.Printf("[%s]-golangbgem3embedder SetRuntimePath AbsPath: %s\n", time.Now().Format(time.RFC3339), absPath)
+	}
 	e.EmbeddingModel.SetRuntimePath(absPath)
 	if e.Verbose {
 		fmt.Printf("[%s]-golangbgem3embedder SetRuntimePath: %s\n", time.Now().Format(time.RFC3339), e.EmbeddingModel.RuntimePath)
