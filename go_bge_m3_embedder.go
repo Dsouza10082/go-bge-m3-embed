@@ -553,3 +553,10 @@ func (e *GolangBGE3M3Embedder) SetRuntimePath(path string) *GolangBGE3M3Embedder
 	}
 	return e
 }
+
+
+func (e *GolangBGE3M3Embedder) SetVerbose(verbose bool) *GolangBGE3M3Embedder {
+	e.Verbose = verbose
+	e.EmbeddingModel.Verbose = verbose
+	return e
+}

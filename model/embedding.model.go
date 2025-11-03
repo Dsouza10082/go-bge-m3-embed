@@ -91,8 +91,14 @@ func (e *EmbeddingModel) muteStderr(f func()) {
 }
 
 func (e *EmbeddingModel) NewTokenizer() (*tokenizer.Tokenizer, error) {
+	if e.Verbose {
+		fmt.Printf("[%s]-embeddingmodel NewTokenizer: %s\n", time.Now().Format(time.RFC3339), e.TokPath)
+	}
 	tk, err := pretrained.FromFile(e.TokPath)
 	if err != nil {
+		if e.Verbose {
+			fmt.Printf("[%s]-embeddingmodel NewTokenizer Error: %v\n", time.Now().Format(time.RFC3339), err)
+		}
 		return nil, err
 	}
 
@@ -137,6 +143,9 @@ func (e *EmbeddingModel) TopKCosine(db [][]float32, q []float32, k int) []Scored
 }
 
 func (e *EmbeddingModel) Embed(tk *tokenizer.Tokenizer, text string) ([]float32, error) {
+	if e.Verbose {
+		fmt.Printf("[%s]-embeddingmodel Embed: %s\n", time.Now().Format(time.RFC3339), text)
+	}
 	runtimePath := e.RuntimePath
 	switch runtime.GOOS {
 	case "darwin":
